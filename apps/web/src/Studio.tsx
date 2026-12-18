@@ -65,7 +65,8 @@ export function Spotlight({
           <em>.</em>
         </h2>
         <p>
-          {r.Category} &nbsp; · &nbsp; {r.Technology} &nbsp; · &nbsp; {r.Plan}
+          {r.Category} &nbsp; · &nbsp; {r.Technology} &nbsp; · &nbsp;{" "}
+          {r.PlanLabel || r.Plan}
         </p>
         <div className="controls">
           <button onClick={() => open(r)}>

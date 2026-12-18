@@ -1,3 +1,4 @@
+import { pageLimit, validCount, scopeLabel } from "./model";
 import { useState } from "react";
 import { z } from "zod";
 import {
@@ -153,6 +154,11 @@ export function Editor({
     }
     if (r.Email && !z.email().safeParse(r.Email).success)
       return warn("Enter a valid email.");
+    if (
+      [quote, project].includes(m) &&
+      !validCount(r.Plan, Number(r.PageCount ?? 4))
+    )
+      return warn(scopeLabel(r.Plan));
     save(next);
   }
   return (
@@ -203,7 +209,13 @@ export function Editor({
           };
           return (
             <label key={k}>
-              {k === "name" ? "Name" : k === "status" ? "Status" : k}
+              {k === "Plan" && m === tpl
+                ? "Default plan (all standard plans supported)"
+                : k === "name"
+                  ? "Name"
+                  : k === "status"
+                    ? "Status"
+                    : k}
               {props.required ? " *" : ""}
               {options[k] ? (
                 <select {...props}>
@@ -235,6 +247,23 @@ export function Editor({
             </label>
           );
         })}
+        {[quote, project].includes(m) && (
+          <label>
+            Page count · {scopeLabel(r.Plan)}
+            <input
+              type="number"
+              required
+              min={1}
+              max={
+                Number.isFinite(pageLimit(r.Plan))
+                  ? pageLimit(r.Plan)
+                  : undefined
+              }
+              value={r.PageCount ?? "4"}
+              onChange={(e) => set({ ...r, PageCount: e.target.value })}
+            />
+          </label>
+        )}
         {m === tpl && (
           <label>
             Mock ZIP · filename only

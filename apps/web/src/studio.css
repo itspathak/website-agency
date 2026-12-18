@@ -638,3 +638,107 @@ dialog[open] {
 .viewer {
   height: 72vh;
 }
+.planStrip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+.planStrip button {
+  background: var(--surface);
+  padding: 15px 18px;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  text-align: left;
+  display: grid;
+  gap: 3px;
+}
+.planStrip b {
+  font-size: 16px;
+  letter-spacing: -0.03em;
+}
+.planStrip span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.planStrip button[aria-pressed="true"] {
+  background: var(--primary);
+  color: white;
+  box-shadow: 0 6px 20px -9px var(--primary);
+}
+.planStrip button[aria-pressed="true"] span {
+  color: white;
+}
+.planStrip button:hover {
+  border-color: var(--primary);
+  transform: translateY(-2px);
+}
+.references {
+  margin: 14px 0;
+  color: var(--ink);
+}
+.references summary {
+  cursor: pointer;
+  font-weight: 620;
+  font-size: 13px;
+}
+.references > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(185px, 100%), 1fr));
+  gap: 10px;
+}
+.references p {
+  margin: 10px 0;
+  font-size: 13px;
+}
+.references a {
+  display: grid;
+  gap: 3px;
+  padding: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+.references a:hover {
+  border-color: var(--primary);
+}
+.references b,
+.scopePicker,
+.scopePicker label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.references svg,
+.scopePicker b {
+  margin-left: auto;
+}
+.scopePicker {
+  margin-bottom: 16px;
+}
+.scopePicker input {
+  width: 100px;
+  margin: 0;
+}
+.scopePicker input:invalid {
+  outline: 2px solid #ee584b;
+}
+@media (max-width: 650px) {
+  .planStrip {
+    gap: 6px;
+  }
+  .planStrip button {
+    padding: 10px;
+    align-content: start;
+  }
+  .planStrip b {
+    font-size: 13px;
+  }
+  .planStrip span {
+    font-size: 11px;
+  }
+  .scopePicker b {
+    margin: 0;
+  }
+}

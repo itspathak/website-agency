@@ -1,3 +1,6 @@
+import { Inspiration, PlanStrip } from "./Collections";
+import { forDisplay, scopeLabel, pageLimit, countPages } from "./model";
+import { validCount } from "./model";
 import { Entrance, Spotlight } from "./Studio";
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -234,6 +237,7 @@ export function Client({ rows, commit, dark, toggle }: Props) {
     0,
     pages.findIndex((_, i) => route(i) === pathname),
   );
+  const [counts, setCounts] = useState<Row>({});
   const [open, show] = useState(false),
     [notice, msg] = useState(""),
     [preview, see] = useState<Row>(),
@@ -406,7 +410,7 @@ export function Client({ rows, commit, dark, toggle }: Props) {
           value={form[k] ?? source[k] ?? ""}
           type={k === "Email" ? "email" : "text"}
           pattern={k === "Phone" ? "[+0-9 ]{7,18}" : ".*\\S.*"}
-          maxLength={500}
+          maxLength={k === "Required pages" ? undefined : 500}
           onChange={(e) => set({ ...form, [k]: e.target.value })}
         />
       )}
@@ -491,20 +495,82 @@ export function Client({ rows, commit, dark, toggle }: Props) {
   function catalog() {
     const keys = ["Category", "Technology", "Plan"];
     const index = screen - 3;
-    const list = templates.filter((t) => matches(rows, t, filters));
+    const list = templates
+      .filter((t) => matches(rows, t, filters))
+      .map((t) => forDisplay(rows, t, filters.Plan));
     return (
       <>
-        {screen === 6 && <Spotlight items={list} open={see} />}
+        {screen === 6 && (
+          <>
+            <Spotlight items={list} open={see} />
+            <PlanStrip
+              rows={rows}
+              value={filters.Plan}
+              onChange={(Plan) => filter({ ...filters, Plan })}
+            />
+            <Inspiration />
+            {filters.Plan && (
+              <div className="scopePicker">
+                <label>
+                  Website pages
+                  <input
+                    aria-label="Website pages"
+                    type="number"
+                    required
+                    min={1}
+                    max={
+                      Number.isFinite(pageLimit(filters.Plan))
+                        ? pageLimit(filters.Plan)
+                        : undefined
+                    }
+                    value={counts[filters.Plan] ?? "4"}
+                    onChange={(e) =>
+                      setCounts({ ...counts, [filters.Plan]: e.target.value })
+                    }
+                  />
+                </label>
+                <small>
+                  {validCount(filters.Plan, Number(counts[filters.Plan] ?? 4))
+                    ? scopeLabel(filters.Plan)
+                    : "Enter a valid count. " + scopeLabel(filters.Plan)}
+                </small>
+                <b>{list.length} designs</b>
+              </div>
+            )}
+          </>
+        )}
         <div className="filters">
           {keys.map((k) => (
             <label key={k}>
               {k}
               <select
                 value={filters[k] || ""}
-                onChange={(e) => filter({ ...filters, [k]: e.target.value })}
+                onChange={(e) =>
+                  filter({
+                    ...filters,
+                    ...(k === "Category" ? { Technology: "" } : {}),
+                    [k]: e.target.value,
+                  })
+                }
               >
                 <option value="">All</option>
-                {[...new Set(templates.map((t) => t[k]))].map((x) => (
+                {(k === "Plan"
+                  ? by(plan)
+                      .filter((r) => r.status === "Active")
+                      .map((r) => r.name)
+                  : [
+                      ...new Set(
+                        templates
+                          .filter(
+                            (t) =>
+                              k !== "Technology" ||
+                              !filters.Category ||
+                              t.Category === filters.Category,
+                          )
+                          .map((t) => t[k]),
+                      ),
+                    ]
+                ).map((x) => (
                   <option key={x}>{x}</option>
                 ))}
               </select>
@@ -526,7 +592,11 @@ export function Client({ rows, commit, dark, toggle }: Props) {
                 (r) =>
                   r.status === "Active" &&
                   templates.some((t) =>
-                    matches(rows, t, { ...filters, [keys[index]]: r.name }),
+                    matches(rows, t, {
+                      ...filters,
+                      ...(index === 0 ? { Technology: "" } : {}),
+                      [keys[index]]: r.name,
+                    }),
                   ),
               )
           ).map((r) => (
@@ -549,14 +619,25 @@ export function Client({ rows, commit, dark, toggle }: Props) {
                 "Limitations",
                 "Technology",
                 "Category",
-                "Plan",
+                "PlanLabel",
               ])}
+              {screen === 6 && !filters.Plan && (
+                <small>Quote plan · {scopeLabel(r.Plan)}</small>
+              )}
               <div className="filters">
                 {screen === 6 ? (
                   <>
                     <button onClick={() => see(r)}>Preview</button>
                     <button
-                      disabled={own("Leads").some((l) => l.Template === r.name)}
+                      disabled={
+                        !validCount(r.Plan, Number(counts[r.Plan] ?? 4)) ||
+                        own("Leads").some(
+                          (l) =>
+                            l.Template === r.name &&
+                            l.Plan === r.Plan &&
+                            l.PageCount === (counts[r.Plan] ?? "4"),
+                        )
+                      }
                       onClick={() =>
                         save(
                           [
@@ -567,9 +648,21 @@ export function Client({ rows, commit, dark, toggle }: Props) {
                                 Template: r.name,
                                 Technology: r.Technology,
                                 Plan: r.Plan,
+                                PageCount: counts[r.Plan] ?? "4",
+                                Business: client.name,
+                                Contact: client.Contact || client.name,
+                                Phone: client.Phone,
+                                Address: client.Address || "",
                                 Category: r.Category,
                                 Email: client.Email,
-                                Notes: "Quotation requested for " + r.name,
+                                Notes:
+                                  "Quotation requested for " +
+                                  r.name +
+                                  " · " +
+                                  scopeLabel(r.Plan) +
+                                  " · " +
+                                  (counts[r.Plan] ?? "4") +
+                                  " pages",
                               },
                               "Interested",
                             ),
@@ -578,7 +671,12 @@ export function Client({ rows, commit, dark, toggle }: Props) {
                         )
                       }
                     >
-                      {own("Leads").some((l) => l.Template === r.name)
+                      {own("Leads").some(
+                        (l) =>
+                          l.Template === r.name &&
+                          l.Plan === r.Plan &&
+                          l.PageCount === (counts[r.Plan] ?? "4"),
+                      )
                         ? "Requested"
                         : "Request quote"}
                     </button>
@@ -586,7 +684,11 @@ export function Client({ rows, commit, dark, toggle }: Props) {
                 ) : (
                   <button
                     onClick={() => {
-                      filter({ ...filters, [keys[index]]: r.name });
+                      filter({
+                        ...filters,
+                        ...(index === 0 ? { Technology: "" } : {}),
+                        [keys[index]]: r.name,
+                      });
                       go(screen + 1);
                     }}
                   >
@@ -618,6 +720,10 @@ export function Client({ rows, commit, dark, toggle }: Props) {
                 {badge(q.status)}
               </div>
               {format(q, details)}
+              <p>
+                {scopeLabel(q.Plan)}{" "}
+                {q.PageCount && " · Requested pages: " + q.PageCount}
+              </p>
               <strong>{money(+q.Total)}</strong>
               <p>
                 Advance {money(+q.Advance)} · Remaining{" "}
@@ -781,13 +887,12 @@ export function Client({ rows, commit, dark, toggle }: Props) {
     ];
     const done = fields.filter((k) => data[k]?.trim()).length;
     const submit = (status: string) => {
-      const pages = data["Required pages"]?.split(",").filter(Boolean) || [];
-      if (
-        status === "Submitted" &&
-        (!pages.length ||
-          done !== fields.length ||
-          (q.Plan === plans[0] && pages.length > 4))
-      )
+      const pages = countPages(data["Required pages"]);
+      if (pages > pageLimit(q.Plan))
+        return msg(
+          scopeLabel(q.Plan) + ". Remove extra pages or upgrade your plan.",
+        );
+      if (status === "Submitted" && (!pages || done !== fields.length))
         return msg("Complete every field and follow the approved page limit.");
       const r =
         prior ||
@@ -819,10 +924,8 @@ export function Client({ rows, commit, dark, toggle }: Props) {
           </p>
           <progress max={fields.length} value={done} /> {done}/{fields.length}
           <p>
-            Separate pages with commas.{" "}
-            {q.Plan === plans[0]
-              ? "Up to four pages."
-              : "Stay within your quoted scope."}
+            Separate pages with commas. {scopeLabel(q.Plan)} ·{" "}
+            {countPages(data["Required pages"])} entered
           </p>
         </div>
         {prior && ["Submitted", "Approved"].includes(prior.status)

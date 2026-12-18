@@ -1,3 +1,5 @@
+import { Inspiration, PlanStrip } from "./Collections";
+import { forDisplay, scopeLabel, pageLimit, validCount } from "./model";
 import { Entrance, Spotlight } from "./Studio";
 import { useState, useEffect } from "react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
@@ -80,7 +82,6 @@ const stages = [
   "Lost",
 ];
 const extras = [
-  "Extra pages",
   "Contact form",
   "WhatsApp",
   "Google Maps",
@@ -196,7 +197,15 @@ export function Employee({ rows, commit, dark, toggle }: Props) {
       Business: r?.Business || r?.name || "",
       Address: r?.Address || "",
       Lead: r?.module === "Leads" ? r.id : "",
-      Existing: r?.module === "Clients" ? r.id : "",
+      Category: r?.Category || "",
+      Technology: r?.Technology || "",
+      Plan: r?.Plan || "",
+      Template: r?.Template || "",
+      PageCount: r?.PageCount || "4",
+      Existing:
+        r?.module === "Clients"
+          ? r.id
+          : clients.find((c) => c.name === r?.Client)?.id || "",
     });
     go("New website order");
   };
@@ -204,17 +213,19 @@ export function Employee({ rows, commit, dark, toggle }: Props) {
   const templates = by(tpl).filter((r) => matches(rows, r, {}));
   const step = Number(draft.Step || 0);
   const choose = (k: string, v: string) =>
-    persist({
-      ...draft,
-      ...(k === "Category"
-        ? { Technology: "", Plan: "", Template: "" }
-        : k === "Technology"
-          ? { Plan: "", Template: "" }
-          : k === "Plan"
-            ? { Template: "" }
-            : {}),
-      [k]: v,
-    });
+    v === draft[k]
+      ? undefined
+      : persist({
+          ...draft,
+          ...(k === "Category"
+            ? { Technology: "", Plan: "", Template: "" }
+            : k === "Technology"
+              ? { Plan: "", Template: "" }
+              : k === "Plan"
+                ? { Template: "", PageCount: "4" }
+                : {}),
+          [k]: v,
+        });
   const amt =
     (plans.indexOf(draft.Plan) + 1 || 1) * 25000 +
     extras.filter((k) => draft[k] === "Yes").length * 2500;
@@ -296,18 +307,30 @@ export function Employee({ rows, commit, dark, toggle }: Props) {
     </dl>
   );
   const gallery = (wizard = false) => {
-    const list = templates.filter(
-      (r) =>
-        matches(rows, r, wizard ? draft : f) &&
-        (wizard ||
-          ((!f.Fav || favorites.includes(r.id)) &&
-            [r.name, r.Features, r.Description]
-              .join(" ")
-              .toLowerCase()
-              .includes((f.Search || "").toLowerCase()))),
-    );
+    const list = templates
+      .filter(
+        (r) =>
+          matches(rows, r, wizard ? draft : f) &&
+          (wizard ||
+            ((!f.Fav || favorites.includes(r.id)) &&
+              [r.name, r.Features, r.Description]
+                .join(" ")
+                .toLowerCase()
+                .includes((f.Search || "").toLowerCase()))),
+      )
+      .map((r) => forDisplay(rows, r, wizard ? draft.Plan : f.Plan));
     return (
       <>
+        {!wizard && (
+          <>
+            <PlanStrip
+              rows={rows}
+              value={f.Plan}
+              onChange={(Plan) => filter({ ...f, Plan })}
+            />
+            <Inspiration />
+          </>
+        )}
         {!wizard && <Spotlight items={list} open={see} />}
         {!wizard && (
           <div className="filters">
@@ -341,7 +364,7 @@ export function Employee({ rows, commit, dark, toggle }: Props) {
                     <Cover r={r} />
                     <h2>{r.name}</h2>
                     <p>
-                      {r.Technology} · {r.Plan}
+                      {r.Technology} · {r.PlanLabel || r.Plan}
                     </p>
                     {r.Features}
                     <p>{r.Pages}</p>
@@ -382,7 +405,7 @@ export function Employee({ rows, commit, dark, toggle }: Props) {
                 {r.Shot ? "Site capture" : "Demo design"} · {r.Category}
               </small>
               <p>
-                {r.Technology} · {r.Plan}
+                {r.Technology} · {r.PlanLabel || r.Plan}
               </p>
               <div className="filters mt-4">
                 <button onClick={() => see(r)}>Preview</button>
@@ -485,6 +508,8 @@ export function Employee({ rows, commit, dark, toggle }: Props) {
     }
   }, [screen]);
   function finish() {
+    if (!validCount(draft.Plan, Number(draft.PageCount ?? 4)))
+      return msg(scopeLabel(draft.Plan));
     const existing = clients.find((c) => c.id === draft.Existing);
     if (
       !existing &&
@@ -518,6 +543,7 @@ export function Employee({ rows, commit, dark, toggle }: Props) {
         Category: draft.Category,
         Technology: draft.Technology,
         Plan: draft.Plan,
+        PageCount: draft.PageCount || "4",
         Template: draft.Template,
         Scope: draft.Scope,
         Extras: extras.filter((k) => draft[k] === "Yes").join(", "),
@@ -620,6 +646,24 @@ export function Employee({ rows, commit, dark, toggle }: Props) {
             {step === 6 && (
               <>
                 {field("Scope", draft, persist)}
+                <label>
+                  {scopeLabel(draft.Plan)}
+                  <input
+                    type="number"
+                    aria-label="Page count"
+                    min="1"
+                    max={
+                      Number.isFinite(pageLimit(draft.Plan))
+                        ? pageLimit(draft.Plan)
+                        : undefined
+                    }
+                    required
+                    value={draft.PageCount ?? "4"}
+                    onChange={(e) =>
+                      persist({ ...draft, PageCount: e.target.value })
+                    }
+                  />
+                </label>
                 {checks(extras, draft, persist)}
                 {field("Discount request", draft, persist, undefined, true)}
                 <p>

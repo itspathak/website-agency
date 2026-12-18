@@ -1,3 +1,4 @@
+import { feature } from "./Featured";
 import type { Row } from "./model";
 const designs = [
   [
@@ -134,6 +135,8 @@ const designs = [
   ],
 ];
 export function page(r: Row, mini = false) {
+  const featured = feature(r, mini);
+  if (featured) return featured;
   const key = (r.Design || r.name).split("-")[0];
   const match = designs.findIndex((d) => d[0] === key && d[1] === r.Category);
   const i =

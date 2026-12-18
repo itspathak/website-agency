@@ -332,27 +332,74 @@ add(settings, "Agency defaults", {
 add("Notifications", "Forma Studio submitted new content", {
   Notes: "Review the revised homepage.",
 });
-export function matches(rows: Row[], r: Row, f: Row) {
-  return (
-    ["Technology", "Category", "Plan"].every(
-      (key, i) =>
-        (!f[key] || r[key] === f[key]) &&
-        rows.some(
-          (x) =>
-            x.module === [tech, cat, plan][i] &&
-            x.status === "Active" &&
-            x.name === r[key],
-        ) &&
+
+export function pageLimit(name: string) {
+  return name === plans[0] ? 4 : name === plans[1] ? 9 : Infinity;
+}
+export function scopeLabel(name: string) {
+  return name === plans[0]
+    ? "Basic · Up to 4 pages"
+    : name === plans[1]
+      ? "Normal · Up to 9 pages"
+      : name === plans[2]
+        ? "Fully custom · Unlimited pages and customization"
+        : "Custom scope";
+}
+export function validCount(name: string, count: number) {
+  return Number.isSafeInteger(count) && count >= 1 && count <= pageLimit(name);
+}
+export function countPages(text = "") {
+  return text.split(/[,;\n]+/).filter((s) => s.trim()).length;
+}
+export function supportedPlans(rows: Row[], t: Row) {
+  return rows
+    .filter(
+      (p) =>
+        p.module === plan &&
+        p.status === "Active" &&
+        (plans.includes(p.name) || p.name === t.Plan) &&
         !rows.some(
           (x) =>
             x.module === compat &&
-            x.Technology === r.Technology &&
-            x[key] === r[key] &&
-            i > 0,
+            x.Technology === t.Technology &&
+            x.Plan === p.name,
+        ),
+    )
+    .map((p) => p.name);
+}
+export function matches(rows: Row[], r: Row, f: Row) {
+  return (
+    r.status === "Active" &&
+    ["Technology", "Category"].every(
+      (k, i) =>
+        (!f[k] || r[k] === f[k]) &&
+        rows.some(
+          (x) =>
+            x.module === [tech, cat][i] &&
+            x.status === "Active" &&
+            x.name === r[k],
         ),
     ) &&
-    r.status === "Active" &&
+    !rows.some(
+      (x) =>
+        x.module === compat &&
+        x.Technology === r.Technology &&
+        x.Category === r.Category,
+    ) &&
+    supportedPlans(rows, r).some((p) => !f.Plan || p === f.Plan) &&
     (r.Technology !== "WordPress" ||
       (["ACF", "SCF"].includes(r.Provider) && r.Dependencies === r.Provider))
   );
+}
+export function forDisplay(rows: Row[], t: Row, selected?: string): Row {
+  const available = supportedPlans(rows, t);
+  return {
+    ...t,
+    Plan: selected || (available.includes(t.Plan) ? t.Plan : available[0]),
+    PlanLabel: selected
+      ? scopeLabel(selected)
+      : available.length === 3 && plans.every((p) => available.includes(p))
+        ? "All 3 plans"
+        : available.join(" · "),
+  };
 }

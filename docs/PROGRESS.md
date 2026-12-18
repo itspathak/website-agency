@@ -35,3 +35,10 @@ Limitations: demo accounts share local browser data, UI filtering is not authori
 
 ## Visual refresh
 Shared motion, portal styling, login showcase and gallery spotlight across three portals. Twelve illustrative single-page designs use two locally stored AI-generated photographic sheets. Four original site captures remain unchanged. Featured items respect catalog filters. Reduced motion supported. Verified production build, lint, type check, Vitest, three browser suites and visual snapshots with theme-check.mjs. Gallery and login screenshots in docs use the demo account.
+
+## Plan and gallery update
+All three standard plans share the active design catalog subject to category, technology, plan compatibility and WordPress restrictions. The stored template Plan is a default. Basic supports up to four pages, Normal (2.0 Customized) nine, Fully custom has no business page cap. Current rules supersede the earlier single-plan assignment. Page count travels through the mock client lead and employee quote. Revalidate these limits on the server in future phases.
+
+Four new original interactive HTML concept previews, twelve existing concept previews, four local homepage captures and eight external ThemeForest listing references. No third-party theme packages acquired. Generated demo photos and contacts are illustrative. Plans set scope, not automatic website generation.
+
+Production build, lint, type checks, six unit tests, admin, employee, client and plans-smoke.mjs passed. Edge tested 20 default entries per plan, blocked fifth and tenth pages, 60 custom pages, four preview views, filters, lead creation and mobile width. See basic-gallery.jpg.

@@ -1,3 +1,5 @@
+import { Inspiration } from "./Collections";
+import { forDisplay } from "./model";
 import { Entrance, Spotlight } from "./Studio";
 import { Client } from "./Client";
 import { Employee } from "./Employee";
@@ -523,7 +525,13 @@ function App() {
               </Button>
             )}
           </div>
-          {gallery && <Spotlight items={list} open={see} />}
+          {gallery && (
+            <Spotlight
+              items={list.map((x) => forDisplay(rows, x, filters.Plan))}
+              open={see}
+            />
+          )}
+          {gallery && <Inspiration />}
           {report ? (
             <Dashboard rows={rows} go={go} />
           ) : m === compat ? (
@@ -677,7 +685,9 @@ function App() {
                               r.Limitations,
                               r.Technology,
                               r.Category,
-                              r.Plan,
+                              gallery
+                                ? forDisplay(rows, r, filters.Plan).PlanLabel
+                                : r.Plan,
                               r.Developer,
                               r.Deadline,
                             ]

@@ -1,3 +1,5 @@
+import { collection } from "./Featured";
+import { plan, scopeLabel } from "./model";
 import { page } from "./designs";
 import { useState, useRef, useEffect } from "react";
 import { Monitor, Tablet, Smartphone, X, Maximize2 } from "lucide-react";
@@ -9,7 +11,57 @@ const samples = [
   ["Texas Parts", "Automotive", "texas"],
 ];
 export function enrich(rows: Row[]) {
-  const next = [...rows];
+  const next = rows.map((r) =>
+    r.module === plan &&
+    plans.includes(r.name) &&
+    [
+      "No layout redesign",
+      "Approved scope only",
+      "Requires technical estimate",
+    ].includes(r.Limitations)
+      ? {
+          ...r,
+          Limitations: scopeLabel(r.name),
+          Description:
+            r.name === plans[0]
+              ? "Choose any compatible design. Includes up to four pages."
+              : r.name === plans[1]
+                ? "Normal plan with flexible layouts and up to nine pages."
+                : "Fully customized design, functionality and unlimited pages.",
+        }
+      : r,
+  );
+  for (const [name, Category, , , section, Description] of [
+    ...collection,
+  ].reverse()) {
+    if (!next.some((x) => x.module === cat && x.name === Category))
+      next.push({
+        module: cat,
+        id: "category-" + Category,
+        status: "Active",
+        name: Category,
+        Description: Category + " websites",
+      });
+    if (!next.some((x) => x.module === tpl && x.name === name))
+      next.unshift({
+        module: tpl,
+        id: "design-" + name,
+        status: "Active",
+        name,
+        Category,
+        Technology: "HTML",
+        Plan: plans[0],
+        Description,
+        Features: "Interactive navigation, mobile layout",
+        Pages: "Home, About, " + section + ", Contact",
+        Sections: "Hero, story, contact",
+        Version: "1",
+        License: "Studio demo",
+        Package: "Local HTML concept",
+        Hosting: "Static",
+        Dependencies: "None",
+      });
+  }
   for (const [name, Category, Shot] of samples) {
     if (!next.some((r) => r.module === cat && r.name === Category))
       next.push({
@@ -78,6 +130,23 @@ export function Cover({ r }: { r: Row }) {
     </div>
   );
 }
+function InteractivePreview({ r }: { r: Row }) {
+  const [url, setUrl] = useState("");
+  useEffect(() => {
+    const html = page(r).replaceAll(
+      "/showcase/",
+      location.origin + "/showcase/",
+    );
+    const source = URL.createObjectURL(
+      new Blob([html], { type: "text/html;charset=utf-8" }),
+    );
+    setUrl(source);
+    return () => URL.revokeObjectURL(source);
+  }, [r]);
+  return url ? (
+    <iframe title={r.name + " preview"} sandbox="" src={url} />
+  ) : null;
+}
 export function Preview({ r }: { r: Row }) {
   const [width, set] = useState(1366);
   return (
@@ -112,7 +181,7 @@ export function Preview({ r }: { r: Row }) {
         {r.Shot ? (
           <img alt={r.name} src={"/showcase/" + r.Shot + width + ".jpg"} />
         ) : (
-          <iframe title={r.name + " preview"} sandbox="" srcDoc={page(r)} />
+          <InteractivePreview r={r} />
         )}
       </div>
     </>
