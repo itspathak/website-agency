@@ -1,3 +1,6 @@
+# Admin routes
+/login  
+/ (dashboard)  
 /dashboard  
 /business-analytics  
 /recent-activity  
@@ -43,5 +46,3 @@
 /white-label-branding  
 /audit-logs  
 /system-settings  
-/total-employees  
-/active-employees  

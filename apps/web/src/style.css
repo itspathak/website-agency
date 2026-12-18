@@ -1,0 +1,409 @@
+@import "tailwindcss";
+:root,
+.app {
+  --surface: white;
+  --bg: #f6f7fb;
+  --ink: #182033;
+  --muted: #626e83;
+  --border: #e5e8ef;
+  --primary: #5056e8;
+  color: var(--ink);
+  background: var(--bg);
+  font:
+    14px/1.5 "Inter Variable",
+    sans-serif;
+}
+.dark {
+  --surface: #182238;
+  --bg: #101828;
+  --ink: #f6f8fc;
+  --muted: #b3bfd3;
+  --border: #344159;
+  color-scheme: dark;
+}
+button {
+  cursor: pointer;
+  font-weight: 550;
+}
+button:hover {
+  opacity: 0.78;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+aside {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: 245px;
+  background: #121b30;
+  color: #c2cbdd;
+  display: flex;
+  flex-direction: column;
+  z-index: 30;
+}
+.logo,
+.account,
+header,
+.line,
+nav button,
+.primary,
+.crumb,
+.search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.logo {
+  padding: 23px 22px;
+  color: white;
+  font-size: 21px;
+  font-weight: 730;
+  letter-spacing: -0.8px;
+}
+i {
+  display: inline-grid;
+  place-items: center;
+  background: #ececff;
+  color: #4c50ce;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 700;
+  flex: none;
+}
+.logo i,
+.primary,
+nav .current {
+  background: var(--primary);
+  color: white;
+  border-radius: 9px;
+}
+nav {
+  overflow: auto;
+  padding: 0 14px 20px;
+  scrollbar-width: thin;
+  scrollbar-color: #303b54 transparent;
+}
+nav small {
+  display: block;
+  color: #94a2bb;
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 1.35px;
+  font-weight: 650;
+  margin: 23px 12px 9px;
+}
+nav button {
+  width: 100%;
+  padding: 10px 12px;
+  font-size: 13px;
+  text-align: left;
+  font-weight: 480;
+  border-radius: 8px;
+  margin: 2px 0;
+}
+nav button:hover {
+  background: #29334a;
+}
+.account {
+  padding: 19px;
+  border-top: 1px solid #303950;
+  text-align: left;
+}
+.account small {
+  display: block;
+  color: #abb7cd;
+}
+.account svg {
+  margin-left: auto;
+}
+.workspace {
+  margin-left: 245px;
+  min-height: 100vh;
+}
+header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  height: 72px;
+  padding: 0 3%;
+  gap: 22px;
+}
+header svg {
+  width: 19px;
+}
+.crumb,
+.search,
+p,
+small,
+th,
+.metric {
+  color: var(--muted);
+}
+article {
+  padding: 30px 3%;
+  max-width: 1700px;
+  margin: auto;
+}
+h1,
+h2,
+strong {
+  font-weight: 680;
+  color: var(--ink);
+  letter-spacing: -0.035em;
+}
+h1 {
+  font-size: 28px;
+}
+h2 {
+  font-size: 17px;
+}
+strong {
+  display: block;
+  font-size: 26px;
+  margin: 12px 0 3px;
+}
+.line {
+  justify-content: space-between;
+  margin: 10px 0;
+  width: 100%;
+}
+.title {
+  margin: 0 0 24px;
+}
+.primary {
+  padding: 11px 16px;
+  justify-content: center;
+  white-space: nowrap;
+}
+.panel,
+dialog {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  box-shadow: 0 2px 4px #12295004;
+  padding: 21px;
+  min-width: 0;
+  color: var(--ink);
+}
+.metrics,
+.cards,
+.charts {
+  display: grid;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+.metrics {
+  grid-template-columns: repeat(4, 1fr);
+}
+.metric {
+  text-align: left;
+}
+.metric i {
+  background: color-mix(in srgb, currentColor 11%, transparent);
+  border-radius: 10px;
+}
+.metric span {
+  color: var(--muted);
+  font-size: 13px;
+}
+.charts {
+  grid-template-columns: 1.45fr 1fr;
+}
+.charts .panel > .line {
+  margin-top: 0;
+}
+.cards {
+  grid-template-columns: repeat(auto-fit, minmax(min(285px, 100%), 1fr));
+  margin-top: 20px;
+}
+.cards button,
+.panel td button,
+.panel > .line > button:last-child {
+  color: var(--primary);
+}
+.dot {
+  height: 9px;
+  width: 9px;
+  border-radius: 100%;
+}
+table {
+  width: 100%;
+  white-space: nowrap;
+  text-align: left;
+  font-size: 13px;
+}
+td,
+th {
+  padding: 14px 12px;
+  border-bottom: 1px solid var(--border);
+}
+th {
+  background: var(--bg);
+  font-size: 12px;
+  font-weight: 550;
+}
+td:first-child {
+  font-weight: 600;
+}
+.badge {
+  font-size: 12px;
+  background: #e7f7f2;
+  color: #08775a;
+  padding: 5px 10px;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+input,
+select,
+.search {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 9px 12px;
+  max-width: 100%;
+  min-width: 0;
+  font-size: 13px;
+}
+label {
+  font-weight: 550;
+  min-width: 0;
+}
+label input,
+label select {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+  font-weight: 400;
+}
+.search {
+  background: var(--bg);
+}
+.search input {
+  border: none;
+  background: none;
+  padding: 0;
+  margin: 0;
+  width: 220px;
+}
+.results {
+  position: absolute;
+  right: 0;
+  top: 45px;
+  z-index: 10;
+  width: min(310px, 70vw);
+  display: grid;
+  gap: 14px;
+}
+dialog {
+  margin: auto;
+  width: min(720px, 94vw);
+  padding: 28px;
+}
+dialog:has(.cover) {
+  width: min(1100px, 96vw);
+}
+dialog::backdrop {
+  background: #0f183c80;
+}
+[role="alert"] {
+  color: #df4958;
+  margin: 12px 0;
+}
+.cover {
+  padding: 8%;
+  background-image: repeating-radial-gradient(
+    circle at 100% 100%,
+    transparent 0 10px,
+    #ffffff36 11px 12px
+  );
+  color: white;
+  border-radius: 9px;
+  container-type: inline-size;
+}
+.cover div {
+  font: italic 16cqw Georgia;
+  margin: 10% 0;
+}
+.cover small {
+  color: white;
+}
+.mobile {
+  display: none;
+}
+@media (max-width: 1250px) {
+  .metrics {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .charts {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 1000px) {
+  aside {
+    display: none;
+  }
+  aside.open,
+  .mobile {
+    display: flex;
+  }
+  .workspace {
+    margin: 0;
+  }
+  .crumb {
+    display: none;
+  }
+}
+@media (max-width: 780px) {
+  .charts {
+    grid-template-columns: 1fr;
+  }
+  .panel {
+    padding: 15px;
+  }
+  header {
+    gap: 12px;
+  }
+  .metrics {
+    gap: 10px;
+  }
+  .metric span {
+    font-size: 12px;
+    flex-wrap: wrap;
+  }
+  .metric svg.ml-auto {
+    display: none;
+  }
+  strong {
+    font-size: 21px;
+  }
+  .title {
+    flex-wrap: wrap;
+  }
+  h1 {
+    font-size: 24px;
+  }
+  .results {
+    right: -65px;
+  }
+  .metric i {
+    width: 28px;
+    height: 28px;
+  }
+  .primary {
+    padding: 10px;
+  }
+  article {
+    padding: 20px 4%;
+  }
+}
+.board {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 265px;
+  gap: 16px;
+  overflow-x: auto;
+}
+header>.relative{min-width:0}header .search{min-width:0}header .search input{width:100%;min-width:0}@media(min-width:780px){header .search{width:245px}}
