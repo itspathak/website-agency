@@ -56,7 +56,7 @@ try {
   assert.equal(await p.locator("dialog").count(), 1);
   await visit("template-library");
   await p.getByLabel("Technology", { exact: true }).selectOption("WordPress");
-  assert.equal(await p.locator(".cover").count(), 3);
+  assert.equal(await p.locator(".shot").count(), 3);
   await click("Preview");
   await click("Mobile");
   await click("Close");
@@ -84,3 +84,4 @@ try {
   await browser.close();
   server.httpServer.close();
 }
+

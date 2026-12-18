@@ -1,3 +1,5 @@
+import { Employee } from "./Employee";
+import { Preview, Cover, enrich } from "./Showcase";
 import { Button } from "./Button";
 import React, { useState, useRef, useEffect } from "react";
 import { createRoot } from "react-dom/client";
@@ -38,9 +40,6 @@ import {
   X,
   LogOut,
   ChevronRight,
-  Monitor,
-  Tablet,
-  Smartphone,
 } from "lucide-react";
 import { Dashboard } from "./Dashboard";
 import { Editor } from "./Editor";
@@ -119,6 +118,7 @@ function Login({ enter }: { enter: () => void }) {
           <p role="alert">Use the demo credentials above.</p>
         )}
         <Button>Sign in</Button>
+        <a href="/employee/login">Employee login →</a>
       </form>
     </main>
   );
@@ -143,49 +143,6 @@ function Modal({
     </dialog>
   );
 }
-function Preview({ r }: { r: Row }) {
-  const [width, set] = useState(1024);
-  return (
-    <>
-      <h2>{r.name} · Concept preview</h2>
-      <div className="flex gap-4 my-4">
-        {[Monitor, Tablet, Smartphone].map((Icon, i) => (
-          <button
-            key={i}
-            aria-label={["Desktop", "Tablet", "Mobile"][i]}
-            onClick={() => set([1024, 640, 320][i])}
-          >
-            <Icon />
-          </button>
-        ))}
-      </div>
-      <div style={{ maxWidth: width, margin: "auto" }}>
-        <Cover r={r} />
-        <section className="panel">
-          <h2>{r.Description}</h2>
-          <p>{r.Features}</p>
-        </section>
-      </div>
-    </>
-  );
-}
-function Cover({ r }: { r: Row }) {
-  return (
-    <div
-      className="cover"
-      style={{
-        backgroundColor:
-          ["#224d49", "#88462f", "#254c89", "#503979"][
-            Number(r.id.slice(-1)) % 4
-          ] || "#294460",
-      }}
-    >
-      <small>{r.Category} / 01</small>
-      <div>{r.name}.</div>
-      <small>Discover our work ↗</small>
-    </div>
-  );
-}
 function App() {
   const { data, isError, refetch } = useQuery<Row[]>({
     queryKey: ["studio"],
@@ -194,7 +151,14 @@ function App() {
     retry: false,
     staleTime: Infinity,
   });
-  const rows = data || initial;
+  useEffect(() => {
+    const sync = (e: StorageEvent) => {
+      if (e.key === "studio") void refetch();
+    };
+    window.addEventListener("storage", sync);
+    return () => window.removeEventListener("storage", sync);
+  }, [refetch]);
+  const rows = enrich(data || initial);
   const { pathname, search } = useLocation(),
     navigate = useNavigate();
   const m = pages.find((x) => path(x) === pathname) || "Dashboard";
@@ -228,7 +192,7 @@ function App() {
       name,
       status: "Updated",
       Date: new Date().toLocaleString(),
-      Notes: m,
+      Notes: pathname.startsWith("/employee/") ? "Employee portal" : m,
     };
     const updated = [log, ...next];
     try {
@@ -242,7 +206,30 @@ function App() {
     }
   }
   function save(r: Row) {
-    commit([r, ...rows.filter((x) => x.id !== r.id)], r.name);
+    const linked = rows
+      .filter((x) => x.id !== r.id)
+      .map((x) => {
+        if (x.name !== r.name) return x;
+        if (
+          r.module === "Approvals" &&
+          x.module === "Quotations" &&
+          x.status === "Pending approval" &&
+          ["Approved", "Rejected"].includes(r.status)
+        )
+          return { ...x, status: r.status };
+        if (
+          r.module === "Quotations" &&
+          x.module === "Approvals" &&
+          x.status === "Pending" &&
+          ["Approved", "Rejected", "Accepted"].includes(r.status)
+        )
+          return {
+            ...x,
+            status: r.status === "Rejected" ? "Rejected" : "Approved",
+          };
+        return x;
+      });
+    commit([r, ...linked], r.name);
   }
   if (isError)
     return (
@@ -250,6 +237,8 @@ function App() {
     );
   if (!data)
     return <div className="animate-pulse p-10">Loading workspace…</div>;
+  if (pathname.startsWith("/employee/"))
+    return <Employee rows={rows} commit={commit} dark={dark} toggle={toggle} />;
   if (pathname === "/login" || sessionStorage.getItem("out"))
     return (
       <Login
@@ -358,6 +347,9 @@ function App() {
           {b.name}
         </div>
         <nav>
+          <a className="block px-3 py-2" href="/employee/login">
+            Employee portal ↗
+          </a>
           {Object.entries(groups).map(([label, items]) => (
             <div key={label}>
               <small>{label}</small>

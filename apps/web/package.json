@@ -38,5 +38,8 @@
     "vitest": "^5.1.2",
     "zod": "^4.6.7",
     "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "bootstrap": "^5.3.3"
   }
 }
