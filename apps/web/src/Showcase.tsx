@@ -113,7 +113,10 @@ function page(r: Row) {
     "Delivery",
     "Our work",
   ];
-  const n = Array.from(r.name).reduce((s, l) => s + l.charCodeAt(0), 0);
+  const n = Array.from(r.Design || r.name).reduce(
+    (s, l) => s + l.charCodeAt(0),
+    0,
+  );
   const color = [
     "#1e5147",
     "#863e24",

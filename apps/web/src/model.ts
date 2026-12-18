@@ -28,6 +28,7 @@ export const groups: Record<string, string[]> = {
     "Developer assignments",
     "Development workspace",
     "Change requests",
+    "Content edits",
     "Quality assurance",
   ],
   Finance: [

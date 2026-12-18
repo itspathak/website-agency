@@ -23,3 +23,12 @@ Four existing HTML homepages were captured offline at 1366, 768 and 390 px using
 Verification: lint, strict types, Vitest catalog tests, production build, admin smoke and employee smoke. Employee test navigates sidebar, opens a site preview in three sizes, reloads a draft, submits an order and verifies shared approval state. Width checks cover six employee views at 390, 768 and 1440. Manual desktop screenshot review caught missing Bootstrap and confirmed corrected captures.
 
 No server authentication, secure invitations, messaging, settlement, live hosting or role enforcement. Use synthetic records only. Reports use local records. Confirm pricing, catalog mappings and invitation policy before backend work. Phase 3 client portal awaits approval.
+
+## Phase 3 · Client frontend
+Created src/Client.tsx and client-smoke.mjs. Modified main.tsx, Editor.tsx, model.ts, style.css, Showcase.tsx, README and ROUTES. The first demo login adds example orders and transactions to local storage. See README for credentials and examples.
+
+Client-scoped views show compatible catalog choices, quote requests as assigned leads, sent quotation decisions, simulated payment attempts, advance-gated dynamic briefs, project timeline, preview history, page revisions, version-specific approval, balance gating, content review submissions for live projects, support and notifications. Admin can review requests and edits. Completing a revision during client review rotates the simulated design version. Historical previews are generated illustrations. No backend or deployment changes.
+
+Checks passed: ESLint, strict TypeScript, Vitest 3 tests, Vite production build, Edge client smoke covering 17 navigation destinations, acceptance, failed and successful mock payments, requirements draft and submission, revision blocking, admin completion, final approval, balance and limited content edits. Seven client screens passed document width checks at 390, 768 and 1440 pixels. Employee smoke and admin smoke (46 destinations) passed.
+
+Limitations: demo accounts share local browser data, UI filtering is not authorization. Use fictitious data only. Attachments store filenames, project previews are simulated, and approvals, payments and publishing are local only. Profile email stays fixed for mock login. Resolve secure access, storage, payment verification and production preview hosting in backend phases. Await approval before Phase 4 developer portal.

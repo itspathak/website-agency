@@ -30,6 +30,24 @@ const choices: Record<string, string[]> = {
   [pay]: ["Pending", "Recorded", "Failed"],
   Leads: ["New", "Converted"],
   Approvals: ["Pending", "Approved", "Rejected"],
+  "Change requests": [
+    "Submitted",
+    "Under review",
+    "Approved",
+    "Additional quotation required",
+    "In progress",
+    "Completed",
+    "Rejected",
+  ],
+  Requirements: [
+    "Pending",
+    "Draft",
+    "Submitted",
+    "Approved",
+    "Changes requested",
+  ],
+  "Content edits": ["Pending", "Approved", "Rejected"],
+  "Support tickets": ["Submitted", "In progress", "Resolved"],
 };
 export function Editor({
   record,

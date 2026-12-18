@@ -74,3 +74,23 @@
 /employee/sales-reports
 /employee/profile
 /employee/settings
+
+## Client routes
+/client/login
+/client/dashboard
+/client/my-profile
+/client/my-business
+/client/website-category
+/client/website-technology
+/client/website-plans
+/client/website-templates
+/client/my-quotations
+/client/payments
+/client/website-requirements
+/client/my-projects
+/client/website-preview
+/client/change-requests
+/client/my-websites
+/client/website-content
+/client/support
+/client/notifications

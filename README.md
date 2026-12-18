@@ -6,3 +6,6 @@ Run npm run lint, npm test, npm run build and node smoke.mjs (requires Edge and 
 
 ## Employee demo
 Open /employee/login with aarav@example.com and studio. Open /employee/template-gallery for designs or /employee/new-website-order for the guided order. Use the same browser origin for admin review. Run node employee-smoke.mjs after building. capture.mjs rebuilds local screenshots and needs the original sibling HTML folders and Edge.
+
+## Client demo
+Use /client/login with client@example.com and studio. First sign-in seeds Northline Studio examples into the shared local demo including two projects, two simulated payment records and a sent quotation. This affects demo totals. Active employee-created mock clients may use their own unique mock email and the same demo password. Admin must mark their quotation Sent before client acceptance. Run node client-smoke.mjs after building.

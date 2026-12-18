@@ -1,3 +1,4 @@
+import { Client } from "./Client";
 import { Employee } from "./Employee";
 import { Preview, Cover, enrich } from "./Showcase";
 import { Button } from "./Button";
@@ -118,6 +119,7 @@ function Login({ enter }: { enter: () => void }) {
           <p role="alert">Use the demo credentials above.</p>
         )}
         <Button>Sign in</Button>
+        <a href="/client/login">Client login</a>
         <a href="/employee/login">Employee login →</a>
       </form>
     </main>
@@ -192,7 +194,11 @@ function App() {
       name,
       status: "Updated",
       Date: new Date().toLocaleString(),
-      Notes: pathname.startsWith("/employee/") ? "Employee portal" : m,
+      Notes: pathname.startsWith("/client/")
+        ? "Client portal"
+        : pathname.startsWith("/employee/")
+          ? "Employee portal"
+          : m,
     };
     const updated = [log, ...next];
     try {
@@ -201,14 +207,60 @@ function App() {
       setEdit(undefined);
       msg("Saved locally");
       setTimeout(() => msg(""), 2500);
+      return true;
     } catch {
       alert("Browser storage unavailable. Changes were not saved.");
+      return false;
     }
   }
   function save(r: Row) {
+    const snapshots: Row[] = [];
+    function archivePreview(x: Row) {
+      snapshots.push({
+        module: "Preview history",
+        id: crypto.randomUUID(),
+        Client: x.Client,
+        ProjectID: x.id,
+        Version: x.Version || "1",
+        Category: x.Category,
+        Template: x.Template,
+        name: x.name,
+        status: "Saved",
+      });
+    }
+    if (r.module === "Projects") {
+      const old = rows.find((x) => x.id === r.id);
+      if (
+        old &&
+        (old.Scope !== r.Scope ||
+          old.Template !== r.Template ||
+          old.Technology !== r.Technology ||
+          (r.status === "Client review" && old.status !== "Client review"))
+      ) {
+        archivePreview(old);
+        r.Version = String(Number(old.Version || 1) + 1);
+        r.ApprovedVersion = "";
+        if (old.status === "Approved") r.status = "Client review";
+      }
+    }
     const linked = rows
       .filter((x) => x.id !== r.id)
       .map((x) => {
+        if (
+          r.module === "Change requests" &&
+          r.status === "Completed" &&
+          rows.find((z) => z.id === r.id)?.status !== "Completed" &&
+          x.module === "Projects" &&
+          x.id === r.ProjectID &&
+          x.status === "Client review"
+        ) {
+          archivePreview(x);
+          return {
+            ...x,
+            Version: String(Number(x.Version || 1) + 1),
+            ApprovedVersion: "",
+          };
+        }
         if (x.name !== r.name) return x;
         if (
           r.module === "Approvals" &&
@@ -229,7 +281,7 @@ function App() {
           };
         return x;
       });
-    commit([r, ...linked], r.name);
+    commit([r, ...snapshots, ...linked], r.name);
   }
   if (isError)
     return (
@@ -237,6 +289,8 @@ function App() {
     );
   if (!data)
     return <div className="animate-pulse p-10">Loading workspace…</div>;
+  if (pathname.startsWith("/client/"))
+    return <Client rows={rows} commit={commit} dark={dark} toggle={toggle} />;
   if (pathname.startsWith("/employee/"))
     return <Employee rows={rows} commit={commit} dark={dark} toggle={toggle} />;
   if (pathname === "/login" || sessionStorage.getItem("out"))
@@ -347,6 +401,9 @@ function App() {
           {b.name}
         </div>
         <nav>
+          <a className="block px-3 py-2" href="/client/login">
+            Client portal
+          </a>
           <a className="block px-3 py-2" href="/employee/login">
             Employee portal ↗
           </a>
