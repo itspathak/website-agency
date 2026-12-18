@@ -1,3 +1,4 @@
+import { Entrance, Spotlight } from "./Studio";
 import { Client } from "./Client";
 import { Employee } from "./Employee";
 import { Preview, Cover, enrich } from "./Showcase";
@@ -63,6 +64,7 @@ import {
 } from "./model";
 import "@fontsource-variable/inter";
 import "./style.css";
+import "./studio.css";
 const icons = [
   LayoutDashboard,
   ChartSpline,
@@ -93,7 +95,8 @@ function Login({ enter }: { enter: () => void }) {
     formState: { errors },
   } = useForm<{ email: string; password: string }>();
   return (
-    <main className="grid place-items-center min-h-screen">
+    <main className="portal-login">
+      <Entrance />
       <form className="panel grid gap-5 w-80" onSubmit={handleSubmit(enter)}>
         <Layers />
         <h1>Admin sign in</h1>
@@ -520,6 +523,7 @@ function App() {
               </Button>
             )}
           </div>
+          {gallery && <Spotlight items={list} open={see} />}
           {report ? (
             <Dashboard rows={rows} go={go} />
           ) : m === compat ? (
@@ -650,7 +654,14 @@ function App() {
                           key={r.id}
                           className="panel flex flex-col gap-3"
                         >
-                          {gallery && <Cover r={r} />}
+                          {gallery && (
+                            <button
+                              aria-label={"Open " + r.name}
+                              onClick={() => see(r)}
+                            >
+                              <Cover r={r} />
+                            </button>
+                          )}
                           <div className="line">
                             <h2>
                               {r.Logo} {r.name}

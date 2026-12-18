@@ -1,3 +1,4 @@
+import { Entrance, Spotlight } from "./Studio";
 import { useState, useEffect } from "react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import {
@@ -307,6 +308,7 @@ export function Employee({ rows, commit, dark, toggle }: Props) {
     );
     return (
       <>
+        {!wizard && <Spotlight items={list} open={see} />}
         {!wizard && (
           <div className="filters">
             {field("Search", f, filter, undefined, true)}
@@ -1047,7 +1049,8 @@ export function Employee({ rows, commit, dark, toggle }: Props) {
     !me
   )
     return (
-      <main className="grid place-items-center min-h-screen">
+      <main className="portal-login">
+        <Entrance />
         <form
           className="panel grid gap-4 w-80"
           onSubmit={(e) => {

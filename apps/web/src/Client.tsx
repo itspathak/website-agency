@@ -1,3 +1,4 @@
+import { Entrance, Spotlight } from "./Studio";
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
@@ -264,7 +265,8 @@ export function Client({ rows, commit, dark, toggle }: Props) {
   }, [rows]);
   if (!user || pathname === "/client/login")
     return (
-      <main className="grid place-items-center min-h-screen">
+      <main className="portal-login">
+        <Entrance />
         <form
           className="panel grid gap-4 w-80"
           onSubmit={(e) => {
@@ -492,6 +494,7 @@ export function Client({ rows, commit, dark, toggle }: Props) {
     const list = templates.filter((t) => matches(rows, t, filters));
     return (
       <>
+        {screen === 6 && <Spotlight items={list} open={see} />}
         <div className="filters">
           {keys.map((k) => (
             <label key={k}>
@@ -528,7 +531,15 @@ export function Client({ rows, commit, dark, toggle }: Props) {
               )
           ).map((r) => (
             <section key={r.id} className="panel">
-              {screen === 6 && <Cover r={r} />}
+              {screen === 6 && (
+                <button
+                  className="w-full"
+                  aria-label={"Open " + r.name}
+                  onClick={() => see(r)}
+                >
+                  <Cover r={r} />
+                </button>
+              )}
               <h2>{r.name}</h2>
               <p>{r.Description}</p>
               {format(r, [
